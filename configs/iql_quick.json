@@ -1,0 +1,23 @@
+{
+  "seed": 789,
+  "n_agents": 4,
+  "n_resources": 3,
+  "n_replications": 2,
+  "n_episodes": 100,
+  "env": "resource_allocation",
+  "agent": "iql",
+  "use_rom": false,
+  "consent": {
+    "min_utility": -1.0,
+    "penalty": 0.1
+  },
+  "rom": {
+    "lr": 0.1,
+    "temperature": 1.0
+  },
+  "sweep": {
+    "alpha": [-0.8, 0.0, 0.8],
+    "sigma": [0.2, 0.6, 1.0],
+    "epsilon": [0.0, 0.5, 1.0]
+  }
+}

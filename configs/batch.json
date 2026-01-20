@@ -1,0 +1,33 @@
+{
+  "seed": 123,
+  "n_agents": 4,
+  "n_resources": 3,
+  "n_replications": 1,
+  "n_episodes": 100,
+  "consent": {
+    "min_utility": -1.0,
+    "penalty": 0.1
+  },
+  "rom": {
+    "lr": 0.1,
+    "temperature": 1.0
+  },
+  "sweep": {
+    "alpha": [-0.8, 0.0, 0.8],
+    "sigma": [0.2, 0.6, 1.0],
+    "epsilon": [0.0, 0.5, 1.0]
+  },
+  "runs": [
+    {"name": "ra_iql", "env": "resource_allocation", "agent": "iql", "use_rom": false},
+    {"name": "ra_pg", "env": "resource_allocation", "agent": "pg", "use_rom": false},
+    {"name": "ra_greedy", "env": "resource_allocation", "agent": "greedy", "use_rom": false},
+
+    {"name": "pg_iql", "env": "public_goods", "agent": "iql", "use_rom": false},
+    {"name": "pg_pg", "env": "public_goods", "agent": "pg", "use_rom": false},
+    {"name": "pg_greedy", "env": "public_goods", "agent": "greedy", "use_rom": false},
+
+    {"name": "bar_iql", "env": "bargaining", "agent": "iql", "use_rom": false},
+    {"name": "bar_pg", "env": "bargaining", "agent": "pg", "use_rom": false},
+    {"name": "bar_greedy", "env": "bargaining", "agent": "greedy", "use_rom": false}
+  ]
+}

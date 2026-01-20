@@ -1,0 +1,22 @@
+[project]
+name = "consent-rom-empirical"
+version = "0.1.0"
+description = "Unified empirical study for AoC, friction, and ROM"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "Resurrexi"}]
+dependencies = [
+  "torch",
+  "gymnasium",
+  "numpy",
+  "pandas",
+  "scipy",
+  "matplotlib",
+  "seaborn",
+  "tqdm",
+]
+
+[tool.setuptools.packages.find]
+where = ["code"]
+include = ["consent_rom*"]
