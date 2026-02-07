@@ -1,23 +1,27 @@
-# consent-rom-empirical
+# Consent-ROM Empirical
 
-Empirical validation codebase for the **Axiom of Consent** (AoC) friction framework and the **Replicator-Optimisation Mechanism** (ROM).
+**Empirical validation code for the Replicator Optimization Mechanism (ROM)**
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
+
+Code companion to: [ROM: Scale-Relative Formalism for Persistence-Conditioned Dynamics](https://arxiv.org/abs/2601.06363) (DAI-2503)
 
 ## Overview
 
-This codebase tests two key claims:
+This codebase empirically validates two claims from the Axiom of Consent (AoC) friction framework and the Replicator Optimization Mechanism (ROM):
 
-1. **Friction predicts coordination failure**: The friction function F = σ(1+ε)/(1+α) captures how stakes (σ), entropy (ε), and alignment (α) combine to predict when multi-agent systems fail to coordinate.
+1. **Friction predicts coordination failure**: The friction function F = sigma(1+epsilon)/(1+alpha) captures how stakes (sigma), entropy (epsilon), and alignment (alpha) combine to predict when multi-agent systems fail to coordinate.
 
 2. **ROM matches RL performance**: Replicator dynamics (ROM) achieve comparable coordination outcomes to reinforcement learning (IQL) with simpler analytical machinery.
 
-## Key Results
+### Key Results
 
 | Metric | ROM | IQL | p-value |
 |--------|-----|-----|---------|
 | Mean consent violation rate | 0.750 | 0.772 | 0.70 (n.s.) |
-| Stakes→violations correlation | r=0.74 | r=0.84 | both p<0.0001 |
+| Stakes-to-violations correlation | r=0.74 | r=0.84 | both p<0.0001 |
 
-**Finding**: Stakes (σ) is the dominant driver of consent violations. Alignment and entropy contribute but are secondary.
+**Finding**: Stakes is the dominant driver of consent violations. Alignment and entropy contribute but are secondary.
 
 ## Quickstart
 
@@ -42,7 +46,7 @@ Key config parameters:
 - `n_episodes`: Training episodes per replication (default: 100-500)
 - `agent`: `iql` (Independent Q-Learning), `pg` (Policy Gradient), `greedy`, `random`
 - `use_rom`: `true` for ROM dynamics, `false` for RL baseline
-- `sweep`: Parameter grid for α, σ, ε
+- `sweep`: Parameter grid for alpha, sigma, epsilon
 
 ## Output Structure
 
@@ -57,29 +61,16 @@ results/
         └── metrics.csv
 ```
 
-## Metrics
-
-- `friction`: F = σ(1+ε)/(1+α)
-- `consent_violation_rate`: Proportion of episodes with utility below min_utility threshold
-- `reward_gap`: Difference between max and min agent rewards
-- `convergence_time`: Episodes to reach stable policy
-- `pareto_inefficiency`: Distance from Pareto frontier
-- `gini`: Reward inequality across agents
-
-## Citation
-
-If you use this codebase, please cite:
-
-```
-Farzulla, M. (2025). consent-rom-empirical: Empirical validation of the Axiom of Consent
-friction framework and Replicator-Optimisation Mechanism. GitHub repository.
-```
-
 ## Related Papers
 
-- **Axiom of Consent**: Friction-based framework for understanding coordination failure
-- **ROM**: Replicator-Optimisation Mechanism for multi-agent dynamics
+- ROM (DAI-2503): [arXiv:2601.06363](https://arxiv.org/abs/2601.06363)
+- Axiom of Consent (DAI-2601): [arXiv:2601.06692](https://arxiv.org/abs/2601.06692)
+
+## Authors
+
+- **Murad Farzulla** -- [Dissensus AI](https://dissensus.ai)
+  - ORCID: [0009-0002-7164-8704](https://orcid.org/0009-0002-7164-8704)
 
 ## License
 
-MIT
+MIT License
