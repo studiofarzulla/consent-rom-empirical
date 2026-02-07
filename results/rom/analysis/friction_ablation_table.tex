@@ -1,0 +1,23 @@
+\begin{table}[h]
+\centering
+\caption{Friction Form Ablation Study}
+\label{tab:friction_ablation}
+\begin{tabular}{lcccccc}
+\toprule
+Form & $R^2$ & $r$ & $\rho$ & RMSE & AIC & BIC \\
+\midrule
+Quadratic & 0.336 & 0.579** & 0.617*** & 0.1588 & -18.7 & -16.2 \\
+Logistic & 0.207 & 0.455* & 0.317 & 0.1734 & -14.0 & -11.4 \\
+Canonical & 0.051 & 0.226 & 0.272 & 0.1898 & -9.1 & -6.5 \\
+Threshold & 0.051 & 0.226 & 0.272 & 0.1898 & -9.1 & -6.5 \\
+Linear & 0.022 & 0.148 & 0.119 & 0.1927 & -8.3 & -5.7 \\
+Multiplicative Alt & 0.021 & 0.146 & 0.134 & 0.1927 & -8.3 & -5.7 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}
+\small
+\item Note: $r$ = Pearson correlation, $\rho$ = Spearman correlation.
+\item * $p < 0.05$, ** $p < 0.01$, *** $p < 0.001$.
+\item AIC/BIC lower is better.
+\end{tablenotes}
+\end{table}
