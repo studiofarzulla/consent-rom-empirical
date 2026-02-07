@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 from typing import Dict
 
-from consent_rom.experiments.sweep import analyze, run_sweep, save_analysis
+from consent_rom.experiments.sweep import analyze, run_sweep, save_analysis, run_ablation_analysis
 from consent_rom.utils.plots import plot_heatmaps, plot_learning_curve
 
 
@@ -49,12 +49,16 @@ def main() -> None:
             save_analysis(metrics_df, run_output)
             plot_heatmaps(metrics_df, run_output / "analysis")
             plot_learning_curve(episode_df, run_output / "analysis")
+            # Run friction form ablation study
+            run_ablation_analysis(metrics_df, run_output)
     else:
         episode_df, replication_df, policy_vectors = run_sweep(cfg, output_dir)
         metrics_df = analyze(replication_df, policy_vectors)
         save_analysis(metrics_df, output_dir)
         plot_heatmaps(metrics_df, output_dir / "analysis")
         plot_learning_curve(episode_df, output_dir / "analysis")
+        # Run friction form ablation study
+        run_ablation_analysis(metrics_df, output_dir)
 
 
 if __name__ == "__main__":

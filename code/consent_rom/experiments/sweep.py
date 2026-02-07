@@ -18,6 +18,12 @@ from consent_rom.envs.bargaining import BargainingConfig, BargainingEnv
 from consent_rom.envs.public_goods import PublicGoodsConfig, PublicGoodsEnv
 from consent_rom.envs.resource_allocation import EnvConfig, ResourceAllocationEnv
 from consent_rom.mechanisms.consent import ConsentConfig, apply_consent
+from consent_rom.mechanisms.friction_forms import (
+    FRICTION_FORMS,
+    compute_all_frictions,
+    run_friction_ablation,
+    format_ablation_table,
+)
 from consent_rom.mechanisms.replicator import ROMConfig, replicator_update
 from consent_rom.utils.metrics import (
     compute_convergence_time,
@@ -286,7 +292,9 @@ def run_sweep(config: Union[Path, dict], output_dir: Path) -> Tuple[pd.DataFrame
 def analyze(replication_df: pd.DataFrame, policy_vectors: Dict[str, np.ndarray]) -> pd.DataFrame:
     rows = []
     for (alpha, sigma, epsilon), group in replication_df.groupby(["alpha", "sigma", "epsilon"]):
-        friction = sigma * (1.0 + epsilon) / (1.0 + alpha)
+        # Compute all friction forms for ablation comparison
+        all_frictions = compute_all_frictions(sigma, epsilon, alpha)
+        friction = all_frictions["canonical"]  # Primary metric
         reward_gap = compute_reward_gap(float(group["mean_reward"].mean()))
         convergence_time = float(group["convergence_time"].mean())
         consent_rate = float(group["consent_violation_rate"].mean())
@@ -318,6 +326,8 @@ def analyze(replication_df: pd.DataFrame, policy_vectors: Dict[str, np.ndarray])
                 "sigma": sigma,
                 "epsilon": epsilon,
                 "friction": friction,
+                # Add all friction forms for ablation comparison
+                **{f"friction_{name}": val for name, val in all_frictions.items()},
                 "reward_gap": reward_gap,
                 "convergence_time": convergence_time,
                 "policy_variance": policy_var,
@@ -334,3 +344,78 @@ def save_analysis(metrics_df: pd.DataFrame, output_dir: Path) -> None:
     analysis_dir = output_dir / "analysis"
     analysis_dir.mkdir(parents=True, exist_ok=True)
     metrics_df.to_csv(analysis_dir / "metrics.csv", index=False)
+
+
+def run_ablation_analysis(metrics_df: pd.DataFrame, output_dir: Path) -> pd.DataFrame:
+    """Run friction form ablation study and generate comparison table.
+
+    Addresses reviewer Issue #1/#6: Need ablations comparing canonical form
+    against alternative functional specifications.
+    """
+    analysis_dir = output_dir / "analysis"
+    analysis_dir.mkdir(parents=True, exist_ok=True)
+
+    # Extract arrays for ablation
+    sigma_values = metrics_df["sigma"].values
+    epsilon_values = metrics_df["epsilon"].values
+    alpha_values = metrics_df["alpha"].values
+    target_values = metrics_df["consent_violation_rate"].values
+
+    # Run ablation across all friction forms
+    results = run_friction_ablation(
+        sigma_values, epsilon_values, alpha_values, target_values
+    )
+
+    # Convert to DataFrame for export
+    ablation_df = pd.DataFrame([
+        {
+            "form": r.form_name,
+            "r_squared": r.r_squared,
+            "pearson_r": r.pearson_r,
+            "pearson_p": r.pearson_p,
+            "spearman_rho": r.spearman_rho,
+            "spearman_p": r.spearman_p,
+            "rmse": r.rmse,
+            "mae": r.mae,
+            "aic": r.aic,
+            "bic": r.bic,
+            "n_obs": r.n_obs,
+        }
+        for r in results
+    ])
+
+    # Save results
+    ablation_df.to_csv(analysis_dir / "friction_ablation.csv", index=False)
+
+    # Generate LaTeX table
+    latex_table = format_ablation_table(results)
+    with open(analysis_dir / "friction_ablation_table.tex", "w", encoding="utf-8") as f:
+        f.write(latex_table)
+
+    # Print summary
+    print("\n" + "=" * 60)
+    print("FRICTION FORM ABLATION STUDY")
+    print("=" * 60)
+    print(f"\nN observations: {results[0].n_obs}")
+    print("\nResults (sorted by R²):\n")
+    print(f"{'Form':<20} {'R²':>8} {'r':>8} {'AIC':>10} {'BIC':>10}")
+    print("-" * 60)
+    for r in results:
+        print(f"{r.form_name:<20} {r.r_squared:>8.3f} {r.pearson_r:>8.3f} {r.aic:>10.1f} {r.bic:>10.1f}")
+    print("-" * 60)
+
+    # Determine winner
+    best = results[0]
+    canonical_result = next(r for r in results if r.form_name == "canonical")
+
+    if best.form_name == "canonical":
+        print(f"\n✓ Canonical form F = σ(1+ε)/(1+α) has best fit (R² = {best.r_squared:.3f})")
+    else:
+        delta_r2 = best.r_squared - canonical_result.r_squared
+        print(f"\n⚠ {best.form_name} form outperforms canonical by ΔR² = {delta_r2:.3f}")
+        print(f"  Canonical R² = {canonical_result.r_squared:.3f}, Best R² = {best.r_squared:.3f}")
+
+    print("\nLaTeX table saved to: analysis/friction_ablation_table.tex")
+    print("=" * 60 + "\n")
+
+    return ablation_df
